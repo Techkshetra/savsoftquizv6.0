@@ -24,7 +24,7 @@ class Login extends BaseController
 		
 		$password=md5($password);
 		$db = \Config\Database::connect();
-		$query = $db->query("select id,username,email,full_name,user_token,account_type_id,group_ids,created_time from sq_user where password='$password' and ( username='$username' || email='$email' ) and trash_status='0' ");
+		$query = $db->query("select id,username,email,full_name,user_token,account_type_id,group_ids,created_time from sq_user where password=? and ( username=? || email=? ) and trash_status='0' ", [$password, (string) $username, (string) $email]);
 		$row=$query->getRowArray();
 		if(isset($row['username']) && $row['username']==$username){
 			$uid=$row['id'];
@@ -51,8 +51,8 @@ class Login extends BaseController
 		$email = $this->request->getVar('email');
 		$db1 = \Config\Database::connect('writeDB');
 		$db2 = \Config\Database::connect('readDB');
-		$sql="select * from sq_user where  trash_status='0' and email='$email' ";
-		$query = $db2->query($sql);
+		$sql="select * from sq_user where  trash_status='0' and email=? ";
+		$query = $db2->query($sql, [(string) $email]);
 		
 		$user=$query->getRowArray();
 		
